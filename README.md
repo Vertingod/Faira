@@ -1,12 +1,18 @@
 # Faira
 
-**旅行聚会，分得清。**
+> **旅行聚会，分得清。**<br>
+> *A mobile-first split expense app for trips, gatherings, roommates, and couples.*
 
-> Faira is a mobile-first split expense app for trips, gatherings, roommates, and couples.
+Faira 是一款移动端优先的 AA 账本，面向旅行、聚会、合租与情侣共同消费场景：把多人支出、成员分摊和最终结算放进同一个清晰的账本里。
 
-Faira 是一个移动端优先的高颜值 AA 账本，用于旅行、聚会、合租和情侣共同消费，支持多人支出记录、自动结算和结算海报生成。
+**从记账到结算，一次完成：** 创建账本、记录多人支出、计算成员余额与最简还款路径，并生成 9:16 结算海报。
 
-这是一个受到 AA 账本产品启发、从零开发的开源项目。Faira 不是任何现有项目的 fork 或复制品，它有自己的视觉风格、产品定位与实现方式。当前版本仍处于 MVP 阶段，适合本地体验、学习、贡献和二次开发，尚未宣称正式上线。
+[快速开始](#getting-started) · [查看使用说明](docs/usage.html) · [配置 Supabase](docs/supabase-setup.md)
+
+> [!IMPORTANT]
+> **MVP / Demo 状态**：未配置 Supabase 时，可先使用 Demo 模式预览主要界面。当前版本适合本地体验、学习、贡献与二次开发；由于仍是无登录 MVP，暂不建议直接作为公开生产服务部署。请在部署前阅读 [安全说明](#security-notes) 与 [部署准备指南](docs/deployment.md)。
+
+这是一个受到 AA 账本产品启发、从零开发的开源项目。Faira 不是任何现有项目的 fork 或复制品，它有自己的视觉风格、产品定位与实现方式。
 
 ## Preview
 
