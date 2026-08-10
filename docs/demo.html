@@ -1,0 +1,287 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Faira 静态试用版：在浏览器中体验多人支出分摊与结算。">
+  <title>Faira · 静态试用版</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #29233a;
+      --muted: #746b7f;
+      --paper: #fffaf3;
+      --card: rgba(255, 255, 255, .84);
+      --line: #eadfce;
+      --accent: #e97859;
+      --accent-dark: #b6523a;
+      --mint: #d9f0e3;
+      --lavender: #ece5ff;
+      --yellow: #fff0c9;
+      --danger: #b84242;
+      --shadow: 0 18px 50px rgba(90, 63, 46, .12);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 4% 0%, #ffe4d4 0, transparent 30%),
+        radial-gradient(circle at 100% 15%, #e9e2ff 0, transparent 28%),
+        var(--paper);
+      line-height: 1.55;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .hero { padding: 54px 0 32px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.65); color: var(--muted); font-size: .82rem; letter-spacing: .04em; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(233,120,89,.14); }
+    h1 { margin: 18px 0 8px; font-size: clamp(2.4rem, 7vw, 5rem); line-height: .98; letter-spacing: -.07em; }
+    .hero-copy { max-width: 700px; margin: 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); font-weight: 750; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(90,63,46,.1); }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .button.ghost { background: transparent; }
+    .button.danger { color: var(--danger); background: transparent; }
+    .notice { margin-top: 24px; padding: 15px 17px; border: 1px solid #cce3d5; border-radius: 17px; background: var(--mint); color: #2e6345; }
+    .notice strong { display: block; margin-bottom: 2px; }
+    .dashboard { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; align-items: start; padding-bottom: 42px; }
+    .stack { display: grid; gap: 18px; }
+    .card { padding: 23px; border: 1px solid var(--line); border-radius: 25px; background: var(--card); box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+    .card.dark { color: #faf8ff; background: #29243a; border-color: #29243a; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .card-header h2 { margin: 0; font-size: 1.22rem; letter-spacing: -.025em; }
+    .card-header p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+    .dark .card-header p { color: #c9c1d8; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { padding: 14px; border-radius: 17px; background: rgba(255,255,255,.68); }
+    .stat:nth-child(2) { background: var(--lavender); }
+    .stat:nth-child(3) { background: var(--yellow); }
+    .stat-label { display: block; color: var(--muted); font-size: .82rem; }
+    .stat-value { display: block; margin-top: 3px; font-size: 1.5rem; font-weight: 850; letter-spacing: -.04em; }
+    .member-list, .expense-list, .settlement-list { display: grid; gap: 10px; }
+    .member-row, .expense-row, .settlement-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .member-row:last-child, .expense-row:last-child, .settlement-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .member-row:first-child, .expense-row:first-child, .settlement-row:first-child { padding-top: 0; }
+    .identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 13px; color: var(--accent-dark); background: #ffe0d2; font-weight: 850; }
+    .identity strong, .expense-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .identity small, .expense-meta { display: block; color: var(--muted); font-size: .78rem; }
+    .amount { font-weight: 850; white-space: nowrap; }
+    .positive { color: #2d8a5a; }
+    .negative { color: var(--danger); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { color: var(--muted); font-size: .84rem; font-weight: 700; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; color: var(--ink); background: #fffdf9; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,120,89,.14); }
+    textarea { min-height: 72px; resize: vertical; }
+    .participants { display: flex; flex-wrap: wrap; gap: 8px; }
+    .participant { position: relative; }
+    .participant input { position: absolute; opacity: 0; pointer-events: none; }
+    .participant span { display: inline-flex; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fffdf9; color: var(--muted); font-size: .84rem; cursor: pointer; }
+    .participant input:checked + span { border-color: var(--accent); background: #ffe3d8; color: var(--accent-dark); font-weight: 800; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
+    .empty { padding: 20px 0 4px; color: var(--muted); text-align: center; font-size: .9rem; }
+    .settlement-row { align-items: flex-start; }
+    .settlement-arrow { color: var(--accent); font-weight: 900; }
+    .settlement-note { margin-top: 17px; padding: 12px 13px; border-radius: 14px; background: rgba(255,255,255,.08); color: #d7cfe4; font-size: .82rem; }
+    .icon-button { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); }
+    .icon-button:hover { background: #ffe4dc; color: var(--danger); }
+    .member-add { display: flex; gap: 8px; }
+    .member-add input { min-width: 0; }
+    .status { min-height: 24px; margin-top: 10px; color: var(--accent-dark); font-size: .86rem; }
+    footer { padding: 0 0 48px; color: var(--muted); font-size: .86rem; }
+    footer a { color: var(--accent-dark); }
+    @media (max-width: 840px) { .dashboard { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .shell { width: min(100% - 24px, 1120px); } .hero { padding-top: 38px; } .stats, .form-grid { grid-template-columns: 1fr; } .field.full { grid-column: auto; } .card { padding: 18px; border-radius: 21px; } .form-actions { flex-direction: column-reverse; } .form-actions .button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <header class="hero shell">
+    <span class="eyebrow"><span class="dot"></span> Faira · Static Demo / 静态试用版</span>
+    <h1>旅行聚会，分得清。</h1>
+    <p class="hero-copy">不用安装、不用登录，直接在浏览器里体验 Faira 的核心流程：记录共同支出，自动算清每个人该收或该付多少钱。</p>
+    <div class="hero-actions">
+      <a class="button ghost" href="usage.html">查看使用说明</a>
+      <button class="button danger" id="resetButton" type="button">重置示例</button>
+    </div>
+    <div class="notice" role="note">
+      <strong>这是一个安全的静态演示</strong>
+      数据只保存在你当前浏览器的 localStorage，不会上传到 Faira、Supabase 或其他服务器；刷新页面后仍会保留，点击“重置示例”即可恢复。
+    </div>
+  </header>
+
+  <main class="shell dashboard">
+    <div class="stack">
+      <section class="card" aria-labelledby="overviewTitle">
+        <div class="card-header">
+          <div><h2 id="overviewTitle">海边周末</h2><p>示例账本 · 参与人均分</p></div>
+          <button class="button danger" id="clearButton" type="button">清空记录</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="card" aria-labelledby="membersTitle">
+        <div class="card-header">
+          <div><h2 id="membersTitle">成员余额</h2><p>已支付 − 应承担 = 净余额</p></div>
+        </div>
+        <div class="member-list" id="members"></div>
+        <div class="member-add" style="margin-top: 17px">
+          <input id="memberName" type="text" maxlength="20" placeholder="输入新成员姓名" aria-label="新成员姓名">
+          <button class="button" id="addMemberButton" type="button">添加成员</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-labelledby="expensesTitle">
+        <div class="card-header">
+          <div><h2 id="expensesTitle">支出记录</h2><p>每一笔都能追溯，结算不靠猜</p></div>
+        </div>
+        <div class="expense-list" id="expenses"></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card" aria-labelledby="addExpenseTitle">
+        <div class="card-header">
+          <div><h2 id="addExpenseTitle">添加一笔支出</h2><p>Demo 版使用参与人均分</p></div>
+        </div>
+        <form id="expenseForm">
+          <div class="form-grid">
+            <div class="field full"><label for="expenseTitle">支出名称</label><input id="expenseTitle" required maxlength="40" placeholder="例如：民宿、晚餐、门票"></div>
+            <div class="field"><label for="expenseAmount">金额（元）</label><input id="expenseAmount" required min="0.01" step="0.01" type="number" inputmode="decimal" placeholder="0.00"></div>
+            <div class="field"><label for="expensePayer">谁先付款</label><select id="expensePayer" required></select></div>
+            <div class="field"><label for="expenseCategory">分类</label><select id="expenseCategory"><option>餐饮</option><option>交通</option><option>住宿</option><option>娱乐</option><option>其他</option></select></div>
+            <div class="field"><label for="expenseDate">日期</label><input id="expenseDate" type="date"></div>
+            <div class="field full"><label>哪些人参与？</label><div class="participants" id="participants"></div></div>
+            <div class="field full"><label for="expenseNote">备注（可选）</label><textarea id="expenseNote" maxlength="100" placeholder="补充一点上下文"></textarea></div>
+          </div>
+          <div class="form-actions"><button class="button" type="reset">取消</button><button class="button primary" type="submit">加入账本</button></div>
+        </form>
+      </section>
+
+      <section class="card dark" aria-labelledby="settlementTitle">
+        <div class="card-header"><div><h2 id="settlementTitle">最简结算路径</h2><p>让尽可能少的转账完成结算</p></div></div>
+        <div class="settlement-list" id="settlements"></div>
+        <div class="settlement-note">净余额为正表示应收，净余额为负表示应付。实际 Faira 应用还支持生成 9:16 结算海报。</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell">Faira 是一个开源 AA 账本 MVP。想了解完整 Next.js 应用，请返回 <a href="../README.md">项目 README</a>。</footer>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "faira-static-demo-v1";
+      const today = new Date().toISOString().slice(0, 10);
+      const sampleState = {
+        members: ["小林", "小周", "阿宁"],
+        expenses: [
+          { id: "sample-1", title: "往返交通", amountCents: 12000, payer: "小林", category: "交通", date: today, participants: ["小林", "小周", "阿宁"], note: "高铁与打车" },
+          { id: "sample-2", title: "海鲜晚餐", amountCents: 24000, payer: "小周", category: "餐饮", date: today, participants: ["小林", "小周", "阿宁"], note: "海边餐厅" },
+          { id: "sample-3", title: "咖啡", amountCents: 5400, payer: "阿宁", category: "餐饮", date: today, participants: ["小林", "阿宁"], note: "下午茶" }
+        ]
+      };
+      const $ = (id) => document.getElementById(id);
+      const money = (cents) => `¥${(cents / 100).toFixed(2)}`;
+      const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
+      const initialState = () => JSON.parse(JSON.stringify(sampleState));
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.members) && Array.isArray(saved.expenses)) return saved;
+        } catch (_) {}
+        return initialState();
+      }
+      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function setStatus(message) { $("status").textContent = message; window.setTimeout(() => { if ($("status").textContent === message) $("status").textContent = ""; }, 3200); }
+      function formatDate(date) { if (!date) return "未填写日期"; const parts = date.split("-"); return `${parts[1]}/${parts[2]}`; }
+      function totals() {
+        const result = Object.fromEntries(state.members.map((member) => [member, { paid: 0, owed: 0 }]));
+        state.expenses.forEach((expense) => {
+          if (!result[expense.payer]) result[expense.payer] = { paid: 0, owed: 0 };
+          result[expense.payer].paid += expense.amountCents;
+          const base = Math.floor(expense.amountCents / expense.participants.length);
+          let remainder = expense.amountCents - base * expense.participants.length;
+          expense.participants.forEach((member) => {
+            if (!result[member]) result[member] = { paid: 0, owed: 0 };
+            result[member].owed += base + (remainder-- > 0 ? 1 : 0);
+          });
+        });
+        return result;
+      }
+      function render() {
+        const balances = totals();
+        const total = state.expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
+        $("stats").innerHTML = `<div class="stat"><span class="stat-label">总支出</span><strong class="stat-value">${money(total)}</strong></div><div class="stat"><span class="stat-label">参与成员</span><strong class="stat-value">${state.members.length} 人</strong></div><div class="stat"><span class="stat-label">支出笔数</span><strong class="stat-value">${state.expenses.length} 笔</strong></div>`;
+        $("members").innerHTML = state.members.length ? state.members.map((member) => {
+          const balance = balances[member] || { paid: 0, owed: 0 };
+          const net = balance.paid - balance.owed;
+          return `<div class="member-row"><div class="identity"><span class="avatar">${escapeHtml(member.slice(0, 1))}</span><div><strong>${escapeHtml(member)}</strong><small>已付 ${money(balance.paid)} · 应担 ${money(balance.owed)}</small></div></div><span class="amount ${net >= 0 ? "positive" : "negative"}">${net >= 0 ? "+" : "−"}${money(Math.abs(net))}</span></div>`;
+        }).join("") : `<div class="empty">还没有成员，请先添加成员。</div>`;
+        $("expenses").innerHTML = state.expenses.length ? [...state.expenses].reverse().map((expense) => `<div class="expense-row"><div class="identity"><span class="avatar">${escapeHtml(expense.category.slice(0, 1))}</span><div><strong class="expense-title">${escapeHtml(expense.title)}</strong><small class="expense-meta">${escapeHtml(expense.payer)} 先付 · ${expense.participants.length} 人分摊 · ${formatDate(expense.date)}</small></div></div><div style="display:flex;align-items:center;gap:5px"><span class="amount">${money(expense.amountCents)}</span><button class="icon-button" data-delete-expense="${escapeHtml(expense.id)}" type="button" aria-label="删除 ${escapeHtml(expense.title)}">×</button></div></div>`).join("") : `<div class="empty">还没有支出记录，试着在右侧添加第一笔。</div>`;
+        renderSettlements(balances);
+        renderMemberControls();
+      }
+      function renderMemberControls() {
+        $("expensePayer").innerHTML = state.members.map((member) => `<option value="${escapeHtml(member)}">${escapeHtml(member)}</option>`).join("");
+        $("participants").innerHTML = state.members.map((member, index) => `<label class="participant"><input type="checkbox" name="participant" value="${escapeHtml(member)}" ${index < state.members.length ? "checked" : ""}><span>${escapeHtml(member)}</span></label>`).join("");
+      }
+      function renderSettlements(balances) {
+        const creditors = Object.entries(balances).filter(([, value]) => value.paid - value.owed > 0).map(([name, value]) => ({ name, amount: value.paid - value.owed })).sort((a, b) => b.amount - a.amount);
+        const debtors = Object.entries(balances).filter(([, value]) => value.paid - value.owed < 0).map(([name, value]) => ({ name, amount: value.owed - value.paid })).sort((a, b) => b.amount - a.amount);
+        const transfers = [];
+        let creditorIndex = 0, debtorIndex = 0;
+        while (creditorIndex < creditors.length && debtorIndex < debtors.length) {
+          const amount = Math.min(creditors[creditorIndex].amount, debtors[debtorIndex].amount);
+          transfers.push({ from: debtors[debtorIndex].name, to: creditors[creditorIndex].name, amount });
+          creditors[creditorIndex].amount -= amount;
+          debtors[debtorIndex].amount -= amount;
+          if (!creditors[creditorIndex].amount) creditorIndex++;
+          if (!debtors[debtorIndex].amount) debtorIndex++;
+        }
+        $("settlements").innerHTML = transfers.length ? transfers.map((transfer) => `<div class="settlement-row"><div><strong>${escapeHtml(transfer.from)}</strong><span class="settlement-arrow"> → </span><strong>${escapeHtml(transfer.to)}</strong></div><span class="amount">${money(transfer.amount)}</span></div>`).join("") : `<div class="empty" style="color:#c9c1d8">目前已经结清，大家都不用转账。</div>`;
+      }
+      function resetForm() {
+        $("expenseForm").reset();
+        $("expenseDate").value = today;
+        document.querySelectorAll('input[name="participant"]').forEach((input) => { input.checked = true; });
+      }
+      $("expenseForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = $("expenseTitle").value.trim();
+        const amount = Number($("expenseAmount").value);
+        const payer = $("expensePayer").value;
+        const participants = [...document.querySelectorAll('input[name="participant"]:checked')].map((input) => input.value);
+        if (!title || !Number.isFinite(amount) || amount <= 0 || !payer || !participants.length) { setStatus("请填写名称、金额，并至少选择一位参与人。"); return; }
+        state.expenses.push({ id: `expense-${Date.now()}`, title, amountCents: Math.round(amount * 100), payer, category: $("expenseCategory").value, date: $("expenseDate").value || today, participants, note: $("expenseNote").value.trim() });
+        saveState(); render(); resetForm(); setStatus("支出已加入账本，余额已更新。");
+      });
+      $("addMemberButton").addEventListener("click", () => {
+        const name = $("memberName").value.trim();
+        if (!name) { setStatus("先输入成员姓名。"); return; }
+        if (state.members.includes(name)) { setStatus("这个成员已经在账本里了。"); return; }
+        state.members.push(name); saveState(); render(); $("memberName").value = ""; setStatus(`${name} 已加入账本。`);
+      });
+      $("memberName").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); $("addMemberButton").click(); } });
+      $("expenses").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-expense]");
+        if (!button) return;
+        state.expenses = state.expenses.filter((expense) => expense.id !== button.dataset.deleteExpense);
+        saveState(); render(); setStatus("支出已删除。");
+      });
+      $("resetButton").addEventListener("click", () => { state = initialState(); saveState(); render(); resetForm(); setStatus("示例账本已恢复。"); });
+      $("clearButton").addEventListener("click", () => { state.expenses = []; saveState(); render(); setStatus("支出记录已清空，成员仍然保留。"); });
+      $("expenseDate").value = today;
+      render();
+    })();
+  </script>
+</body>
+</html>

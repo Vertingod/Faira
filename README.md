@@ -14,12 +14,13 @@ Faira 是一款移动端优先的 AA 账本，面向旅行、聚会、合租与�
 
 这是一个受到 AA 账本产品启发、从零开发的开源项目。Faira 不是任何现有项目的 fork 或复制品，它有自己的视觉风格、产品定位与实现方式。
 
-## Preview
+## Preview / 预览
 
-- 使用说明网页：[docs/usage.html](docs/usage.html)
-- Screenshots coming soon.
+- **静态在线试用页（GitHub Pages）**：仓库包含 `docs/demo.html`，推送到 `main` 后由 GitHub Actions 自动发布。
+- **本地直接打开**：双击 `docs/demo.html`，或在仓库根目录运行 `npx serve docs`。
+- **使用说明网页**：[docs/usage.html](docs/usage.html)
 
-仓库中的 `qa-artifacts/` 仅用于本地质量检查并默认忽略。后续会从中筛选不含敏感信息的产品截图，整理到独立的公开预览目录。
+静态试用页不连接 Supabase，数据只保存在访客自己的浏览器中，适合公开展示 Faira 的核心交互。GitHub Pages 启用后，访问地址通常为 `https://<你的用户名>.github.io/<仓库名>/`；也可以在仓库 **Actions** 页面查看部署结果中的实际链接。
 
 ## Features
 
