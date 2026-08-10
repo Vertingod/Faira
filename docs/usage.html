@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Faira 使用说明：创建账本、记录支出、查看余额并生成结算海报。">
+  <title>Faira 使用说明</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2937;
+      --muted: #667085;
+      --paper: #fffaf3;
+      --card: rgba(255, 255, 255, .82);
+      --line: #eadfce;
+      --accent: #ef7d5b;
+      --accent-dark: #b64e36;
+      --mint: #d8efe4;
+      --lavender: #e7e0fb;
+      --shadow: 0 18px 50px rgba(90, 63, 46, .12);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #ffe4d4 0, transparent 32%),
+        radial-gradient(circle at 100% 16%, #e9e2ff 0, transparent 28%),
+        var(--paper);
+      line-height: 1.7;
+    }
+    a { color: var(--accent-dark); }
+    .shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    .hero { padding: 72px 0 48px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,.62); color: var(--muted); font-size: .82rem; letter-spacing: .04em;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    h1 { max-width: 780px; margin: 18px 0 12px; font-size: clamp(2.5rem, 8vw, 5.6rem); line-height: .98; letter-spacing: -.06em; }
+    .lead { max-width: 680px; margin: 0; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.3rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: 11px 17px; border-radius: 14px; text-decoration: none; font-weight: 700; border: 1px solid var(--line); background: #fff; }
+    .button.primary { border-color: var(--accent); color: white; background: var(--accent); }
+    .section { padding: 34px 0; }
+    .section h2 { margin: 0 0 8px; font-size: clamp(1.55rem, 3vw, 2.25rem); letter-spacing: -.03em; }
+    .section-intro { margin: 0 0 22px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+    .card h3 { margin: 0 0 7px; font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .step-number { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 15px; border-radius: 12px; color: var(--accent-dark); background: #ffe0d2; font-weight: 800; }
+    .note { padding: 20px 22px; border: 1px solid #cde2d6; border-radius: 22px; background: var(--mint); }
+    .note strong { color: #236143; }
+    .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: stretch; }
+    .panel { padding: 25px; border-radius: 28px; background: #272436; color: #f8f5ff; box-shadow: var(--shadow); }
+    .panel small { color: #c8bfd9; }
+    .balance { margin-top: 18px; padding: 15px; border-radius: 17px; background: rgba(255,255,255,.08); }
+    .balance-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .balance-row:last-child { border-bottom: 0; }
+    .positive { color: #9ce3bb; }
+    .negative { color: #ffb4a1; }
+    footer { padding: 38px 0 60px; color: var(--muted); font-size: .92rem; }
+    @media (max-width: 760px) {
+      .hero { padding-top: 46px; }
+      .grid, .split { grid-template-columns: 1fr; }
+      .card, .panel { border-radius: 20px; }
+      .shell { width: min(100% - 24px, 1080px); }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero shell">
+    <span class="eyebrow"><span class="dot"></span> Faira · 使用说明</span>
+    <h1>旅行聚会，分得清。</h1>
+    <p class="lead">Faira 是一个移动端优先的 AA 账本。用几步记录共同支出，看看谁该收、谁该付，再生成一张适合分享的结算海报。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="../">打开本地 Faira</a>
+      <a class="button" href="../README.md">阅读项目 README</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="section" id="flow">
+      <h2>四步完成一次结算</h2>
+      <p class="section-intro">Faira 当前是无登录 MVP，适合本地体验、内测和二次开发。</p>
+      <div class="grid">
+        <article class="card"><div class="step-number">1</div><h3>创建账本</h3><p>给旅行、聚会、合租或共同生活建立一个独立账本。</p></article>
+        <article class="card"><div class="step-number">2</div><h3>添加成员</h3><p>录入参与本次共同消费的人，后续支出可以选择实际参与者。</p></article>
+        <article class="card"><div class="step-number">3</div><h3>记录支出</h3><p>填写金额、付款人和分摊成员，支持所有人平分或指定成员平分。</p></article>
+        <article class="card"><div class="step-number">4</div><h3>查看并结算</h3><p>在 Dashboard 查看余额和最简还款路径，确认后生成结算海报 PNG。</p></article>
+      </div>
+    </section>
+
+    <section class="section split" id="result">
+      <div class="panel">
+        <small>Settlement dashboard · 示例界面</small>
+        <h2 style="margin: 10px 0 0; color: #fff;">把复杂的共同支出变成几行清晰的动作</h2>
+        <div class="balance">
+          <div class="balance-row"><span>小林</span><strong class="positive">应收 ¥128.00</strong></div>
+          <div class="balance-row"><span>阿泽</span><strong class="negative">应付 ¥76.00</strong></div>
+          <div class="balance-row"><span>小周</span><strong class="negative">应付 ¥52.00</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>最简还款路径</h3>
+        <p>Faira 会根据成员净余额生成尽量少的转账步骤，帮助大家快速确认谁向谁还款。</p>
+        <p style="margin-top: 15px;">结算后可以预览并生成 9:16 PNG 海报，方便发到群聊中。</p>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <h2>Demo 模式</h2>
+      <div class="note"><strong>没有 Supabase 也可以先看界面。</strong><br>本地未配置 Supabase 公开环境变量时，Faira 会展示 Demo 模式。要体验真实数据流，请参考 <a href="supabase-setup.md">Supabase 配置说明</a>。不要把 service role key 放入前端项目或 `.env.local` 以外的任何文件。</div>
+    </section>
+
+    <section class="section" id="development">
+      <h2>本地开发</h2>
+      <p class="section-intro">在项目根目录执行：</p>
+      <pre class="card" style="overflow:auto;"><code>npm install
+npm run dev
+
+# 打开 http://localhost:3000
+# 发布前检查
+npm run verify</code></pre>
+    </section>
+  </main>
+
+  <footer class="shell">
+    Faira is an open-source-inspired project built from scratch. 当前版本仍处于 MVP 阶段，使用前请阅读 <a href="../SECURITY.md">安全说明</a>。
+  </footer>
+</body>
+</html>
