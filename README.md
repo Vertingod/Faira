@@ -7,7 +7,7 @@ Faira 是一款移动端优先的 AA 账本，面向旅行、聚会、合租与�
 
 **从记账到结算，一次完成：** 创建账本、记录多人支出、计算成员余额与最简还款路径，并生成 9:16 结算海报。
 
-[快速开始](#getting-started) · [查看使用说明](docs/usage.html) · [配置 Supabase](docs/supabase-setup.md)
+[立即在线试用 Faira](https://vertingod.github.io/Faira/) · [查看使用说明](docs/usage.html) · [配置 Supabase](docs/supabase-setup.md)
 
 > [!IMPORTANT]
 > **MVP / Demo 状态**：未配置 Supabase 时，可先使用 Demo 模式预览主要界面。当前版本适合本地体验、学习、贡献与二次开发；由于仍是无登录 MVP，暂不建议直接作为公开生产服务部署。请在部署前阅读 [安全说明](#security-notes) 与 [部署准备指南](docs/deployment.md)。
@@ -16,11 +16,12 @@ Faira 是一款移动端优先的 AA 账本，面向旅行、聚会、合租与�
 
 ## Preview / 预览
 
-- **静态在线试用页（GitHub Pages）**：仓库包含 `docs/demo.html`，推送到 `main` 后由 GitHub Actions 自动发布。
+- **立即在线试用**：[打开 Faira 交互 Demo](https://vertingod.github.io/Faira/)
+- **GitHub Pages 源文件**：`docs/` 目录由 `.github/workflows/deploy-pages.yml` 发布，首页会先进入可操作的静态 Demo，再向下展示项目介绍。
 - **本地直接打开**：双击 `docs/demo.html`，或在仓库根目录运行 `npx serve docs`。
 - **使用说明网页**：[docs/usage.html](docs/usage.html)
 
-静态试用页不连接 Supabase，数据只保存在访客自己的浏览器中，适合公开展示 Faira 的核心交互。GitHub Pages 启用后，访问地址通常为 `https://<你的用户名>.github.io/<仓库名>/`；也可以在仓库 **Actions** 页面查看部署结果中的实际链接。
+静态试用页不连接 Supabase，数据只保存在访客自己的浏览器中，适合公开展示 Faira 的核心交互。GitHub 仓库页面用于查看代码，真正可交互的入口是上面的 GitHub Pages 地址。
 
 ## Features
 

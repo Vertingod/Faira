@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -95,10 +95,18 @@
     .member-add { display: flex; gap: 8px; }
     .member-add input { min-width: 0; }
     .status { min-height: 24px; margin-top: 10px; color: var(--accent-dark); font-size: .86rem; }
+    .info-section { padding: 12px 0 28px; }
+    .info-heading { max-width: 760px; }
+    .info-heading h2 { margin: 16px 0 8px; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.045em; }
+    .info-heading p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+    .info-card { display: grid; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.72); }
+    .info-card span { color: var(--muted); font-size: .94rem; }
+    .info-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
     footer { padding: 0 0 48px; color: var(--muted); font-size: .86rem; }
     footer a { color: var(--accent-dark); }
     @media (max-width: 840px) { .dashboard { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) { .shell { width: min(100% - 24px, 1120px); } .hero { padding-top: 38px; } .stats, .form-grid { grid-template-columns: 1fr; } .field.full { grid-column: auto; } .card { padding: 18px; border-radius: 21px; } .form-actions { flex-direction: column-reverse; } .form-actions .button { width: 100%; } }
+    @media (max-width: 560px) { .shell { width: min(100% - 24px, 1120px); } .hero { padding-top: 38px; } .stats, .form-grid, .info-grid { grid-template-columns: 1fr; } .field.full { grid-column: auto; } .card { padding: 18px; border-radius: 21px; } .form-actions { flex-direction: column-reverse; } .form-actions .button, .info-actions .button { width: 100%; } }
   </style>
 </head>
 <body>
@@ -173,7 +181,24 @@
     </div>
   </main>
 
-  <footer class="shell">Faira 是一个开源 AA 账本 MVP。想了解完整 Next.js 应用，请返回 <a href="../README.md">项目 README</a>。</footer>
+  <section class="shell info-section" id="about">
+    <div class="info-heading">
+      <span class="eyebrow"><span class="dot"></span> Faira · 项目介绍</span>
+      <h2>把共同支出变成一条清晰的结算路径。</h2>
+      <p>Faira 面向旅行、聚会、合租和情侣共同消费场景。先在上方 Demo 里记录支出，再根据每个人的已支付和应承担金额，生成尽量少的还款步骤。</p>
+    </div>
+    <div class="info-grid">
+      <article class="info-card"><strong>本地优先</strong><span>无需安装、登录或配置 Supabase，数据只保存在当前浏览器。</span></article>
+      <article class="info-card"><strong>自动结算</strong><span>按成员净余额计算谁该收、谁该付，减少手工对账。</span></article>
+      <article class="info-card"><strong>开源可扩展</strong><span>完整 Next.js 应用、数据模型和开发文档都在 GitHub 仓库中。</span></article>
+    </div>
+    <div class="info-actions">
+      <a class="button primary" href="https://github.com/Vertingod/Faira#readme">阅读项目 README</a>
+      <a class="button" href="usage.html">查看使用说明</a>
+    </div>
+  </section>
+
+  <footer class="shell">Faira 是一个开源 AA 账本 MVP。数据边界和完整应用说明请查看 <a href="https://github.com/Vertingod/Faira/blob/main/SECURITY.md">安全说明</a>。</footer>
 
   <script>
     (() => {
