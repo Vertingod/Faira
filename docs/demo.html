@@ -64,6 +64,7 @@
     .stat-value { display: block; margin-top: 3px; font-size: 1.5rem; font-weight: 850; letter-spacing: -.04em; }
     .member-list, .expense-list, .settlement-list { display: grid; gap: 10px; }
     .member-row, .expense-row, .settlement-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .member-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
     .member-row:last-child, .expense-row:last-child, .settlement-row:last-child { border-bottom: 0; padding-bottom: 0; }
     .member-row:first-child, .expense-row:first-child, .settlement-row:first-child { padding-top: 0; }
     .identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -136,7 +137,7 @@
 
       <section class="card" aria-labelledby="membersTitle">
         <div class="card-header">
-          <div><h2 id="membersTitle">成员余额</h2><p>已支付 − 应承担 = 净余额</p></div>
+          <div><h2 id="membersTitle">成员余额</h2><p>可自由新增或删除成员；删除付款人会同步移除其付款记录</p></div>
         </div>
         <div class="member-list" id="members"></div>
         <div class="member-add" style="margin-top: 17px">
@@ -249,15 +250,38 @@
         $("members").innerHTML = state.members.length ? state.members.map((member) => {
           const balance = balances[member] || { paid: 0, owed: 0 };
           const net = balance.paid - balance.owed;
-          return `<div class="member-row"><div class="identity"><span class="avatar">${escapeHtml(member.slice(0, 1))}</span><div><strong>${escapeHtml(member)}</strong><small>已付 ${money(balance.paid)} · 应担 ${money(balance.owed)}</small></div></div><span class="amount ${net >= 0 ? "positive" : "negative"}">${net >= 0 ? "+" : "−"}${money(Math.abs(net))}</span></div>`;
+          return `<div class="member-row"><div class="identity"><span class="avatar">${escapeHtml(member.slice(0, 1))}</span><div><strong>${escapeHtml(member)}</strong><small>已付 ${money(balance.paid)} · 应担 ${money(balance.owed)}</small></div></div><div class="member-actions"><span class="amount ${net >= 0 ? "positive" : "negative"}">${net >= 0 ? "+" : "−"}${money(Math.abs(net))}</span><button class="icon-button member-delete" data-delete-member="${escapeHtml(member)}" type="button" aria-label="删除成员 ${escapeHtml(member)}" title="删除成员">×</button></div></div>`;
         }).join("") : `<div class="empty">还没有成员，请先添加成员。</div>`;
         $("expenses").innerHTML = state.expenses.length ? [...state.expenses].reverse().map((expense) => `<div class="expense-row"><div class="identity"><span class="avatar">${escapeHtml(expense.category.slice(0, 1))}</span><div><strong class="expense-title">${escapeHtml(expense.title)}</strong><small class="expense-meta">${escapeHtml(expense.payer)} 先付 · ${expense.participants.length} 人分摊 · ${formatDate(expense.date)}</small></div></div><div style="display:flex;align-items:center;gap:5px"><span class="amount">${money(expense.amountCents)}</span><button class="icon-button" data-delete-expense="${escapeHtml(expense.id)}" type="button" aria-label="删除 ${escapeHtml(expense.title)}">×</button></div></div>`).join("") : `<div class="empty">还没有支出记录，试着在右侧添加第一笔。</div>`;
         renderSettlements(balances);
         renderMemberControls();
       }
-      function renderMemberControls() {
+      function renderMemberControls({ preserveParticipants = true } = {}) {
+        const previousParticipants = preserveParticipants
+          ? new Set([...document.querySelectorAll('input[name="participant"]:checked')].map((input) => input.value))
+          : new Set();
+        const shouldCheckAll = !document.querySelector('input[name="participant"]');
         $("expensePayer").innerHTML = state.members.map((member) => `<option value="${escapeHtml(member)}">${escapeHtml(member)}</option>`).join("");
-        $("participants").innerHTML = state.members.map((member, index) => `<label class="participant"><input type="checkbox" name="participant" value="${escapeHtml(member)}" ${index < state.members.length ? "checked" : ""}><span>${escapeHtml(member)}</span></label>`).join("");
+        $("participants").innerHTML = state.members.map((member) => {
+          const checked = shouldCheckAll || previousParticipants.has(member);
+          return `<label class="participant"><input type="checkbox" name="participant" value="${escapeHtml(member)}" ${checked ? "checked" : ""}><span>${escapeHtml(member)}</span></label>`;
+        }).join("");
+      }
+      function removeMember(member) {
+        const paidExpenses = state.expenses.filter((expense) => expense.payer === member);
+        const message = paidExpenses.length
+          ? `删除 ${member} 会同时删除 ${paidExpenses.length} 笔由其付款的支出，并从其他支出的参与人中移除 ${member}。继续吗？`
+          : `确定要删除成员 ${member} 吗？该成员会从现有支出的参与人中移除。`;
+        if (!window.confirm(message)) return;
+        state.members = state.members.filter((item) => item !== member);
+        state.expenses = state.expenses
+          .filter((expense) => expense.payer !== member)
+          .map((expense) => ({ ...expense, participants: expense.participants.filter((participant) => participant !== member) }))
+          .filter((expense) => expense.participants.length > 0);
+        saveState();
+        render();
+        resetForm();
+        setStatus(`${member} 已删除，相关支出和参与人已更新。`);
       }
       function renderSettlements(balances) {
         const creditors = Object.entries(balances).filter(([, value]) => value.paid - value.owed > 0).map(([name, value]) => ({ name, amount: value.paid - value.owed })).sort((a, b) => b.amount - a.amount);
@@ -293,7 +317,12 @@
         const name = $("memberName").value.trim();
         if (!name) { setStatus("先输入成员姓名。"); return; }
         if (state.members.includes(name)) { setStatus("这个成员已经在账本里了。"); return; }
-        state.members.push(name); saveState(); render(); $("memberName").value = ""; setStatus(`${name} 已加入账本。`);
+        state.members.push(name); saveState(); render(); $("memberName").value = ""; setStatus(`${name} 已加入账本；是否参与每笔支出可以在右侧单独选择。`);
+      });
+      $("members").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-member]");
+        if (!button) return;
+        removeMember(button.dataset.deleteMember);
       });
       $("memberName").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); $("addMemberButton").click(); } });
       $("expenses").addEventListener("click", (event) => {
